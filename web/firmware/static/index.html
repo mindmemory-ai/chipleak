@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChipLeak 固件仿真</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&family=Syne:wght@560;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/firmware/app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">主机编译的固件 · 不做攻击</p>
+      <h1>固件仿真台</h1>
+    </div>
+    <nav>
+      <a href="/">漏能台</a>
+      <a href="/soft/">侧信道分析</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <div class="chips" id="chips"></div>
+
+      <label>密钥
+        <textarea id="key" rows="3" spellcheck="false"></textarea>
+      </label>
+      <p class="hint" id="key-hint"></p>
+      <div class="row">
+        <button type="button" id="example-key">填入示例</button>
+        <button type="button" id="load-key">装载密钥</button>
+      </div>
+      <p class="pubkey" id="pubkey" hidden></p>
+
+      <fieldset>
+        <legend>能耗采集 0x10</legend>
+        <label class="check"><input id="mode" type="checkbox" checked> 采集轨迹</label>
+        <label class="check"><input id="mask" type="checkbox"> 布尔掩码</label>
+        <label>阶数
+          <select id="mask-order">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+        <label class="check"><input id="shuffle" type="checkbox"> S 盒乱序</label>
+        <label class="check"><input id="hide" type="checkbox"> 隐藏</label>
+        <label>噪声
+          <select id="noise">
+            <option value="0">关闭</option>
+            <option value="1">高斯</option>
+            <option value="2">芯片</option>
+          </select>
+        </label>
+        <label>σ ×10
+          <input id="noise-std" type="number" min="0" max="255" value="5">
+        </label>
+        <label>预设
+          <select id="preset">
+            <option value="0">generic</option>
+            <option value="1">stm32</option>
+          </select>
+        </label>
+        <label class="check"><input id="prot-clock" type="checkbox"> 时钟门控</label>
+        <label class="check"><input id="prot-power" type="checkbox"> 电源门控</label>
+        <label class="check"><input id="prot-dvfs" type="checkbox"> DVFS</label>
+        <label>掩码种子
+          <input id="mask-seed" value="11111111">
+        </label>
+        <label>噪声种子
+          <input id="noise-seed" value="22222222">
+        </label>
+      </fieldset>
+      <p class="hint">掩码、乱序和隐藏只改变 AES / SM4 的 S 盒泄漏。1 LSB = 0.1 mW，轨迹里另加 50 mW 底。</p>
+
+      <label>操作
+        <select id="op"></select>
+      </label>
+      <p class="hint" id="op-hint"></p>
+      <label>轨迹条数
+        <input id="trace-count" type="number" min="1" max="1024" value="1">
+      </label>
+      <p class="hint">采集打开时，1 条就是当前输入。多于 1 条时，第 1 条用上面的输入，其余换成同长度的随机数据，密钥不变。侧信道需要很多条不同输入。AES、SM4 每个 16 字节块各是一帧，32 字节输入会有 2 帧，那仍是同一次运算。</p>
+      <label>输入
+        <textarea id="input" rows="4" spellcheck="false"></textarea>
+      </label>
+      <div class="row">
+        <button type="button" id="example-input">填入示例</button>
+        <button type="button" id="continue-op">用上次输出继续</button>
+        <button type="button" id="run" class="primary">执行</button>
+      </div>
+      <p class="status" id="status">选择固件，装载密钥，再执行。</p>
+    </section>
+
+    <section class="panel stage">
+      <div class="stage-head">
+        <h2>输出</h2>
+        <p id="meta">尚无结果</p>
+      </div>
+      <pre id="output">—</pre>
+      <div class="scope">
+        <div class="scope-top">
+          <span>功耗</span>
+          <span id="scope-meta">mode = 0 时没有轨迹</span>
+          <button type="button" id="save-trace" disabled>保存 npz</button>
+        </div>
+        <canvas id="scope" width="960" height="320"></canvas>
+      </div>
+    </section>
+  </main>
+  <script src="/firmware/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChipLeak 侧信道分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520;9..144,680&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/soft/app.css?v=6">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="nameplate">
+    <div>
+      <p class="eyebrow">轨迹导入 · 预处理 · 侧信道攻击</p>
+      <h1>ChipLeak</h1>
+    </div>
+    <div class="live-pill" id="live-pill">等待轨迹</div>
+    <p class="nameplate-note">分析台读取 NPZ 功耗轨迹，不再生成仿真波形。<br>左侧选预处理和攻击，右侧看能耗。<br><a href="/firmware/">固件仿真台</a> · <a href="/">漏能台</a></p>
+  </header>
+
+  <main>
+    <section class="sheet" id="tools">
+      <div class="sheet-head">
+        <div>
+          <p class="sheet-kicker">分析单</p>
+          <h2>侧信道</h2>
+        </div>
+        <div class="stamp">轨迹</div>
+      </div>
+
+      <label class="file-label">
+        导入 NPZ
+        <input id="file" type="file" accept=".npz,application/octet-stream">
+      </label>
+      <p class="file-meta" id="file-meta">需要 traces，以及 plaintexts。密钥和密文可选。</p>
+
+      <details open>
+        <summary>预处理</summary>
+        <label class="check"><input id="pp-baseline" type="checkbox"> 基线校正</label>
+        <label class="check"><input id="pp-alignment" type="checkbox"> 轨迹对齐</label>
+        <div class="param-row">
+          <label>方式
+            <select id="alignment-method">
+              <option value="correlation">互相关</option>
+              <option value="dtw">DTW</option>
+            </select>
+          </label>
+          <label>最大偏移
+            <input id="alignment-offset" type="number" min="1" max="500" value="50">
+          </label>
+        </div>
+        <label class="check"><input id="pp-filtering" type="checkbox"> 低通滤波</label>
+        <div class="param-row">
+          <label>截止
+            <input id="filter-cutoff" type="number" min="0.01" max="0.99" step="0.01" value="0.1">
+          </label>
+          <label>阶数
+            <input id="filter-order" type="number" min="1" max="8" value="4">
+          </label>
+        </div>
+        <label class="check"><input id="pp-denoising" type="checkbox"> 去噪</label>
+        <div class="param-row">
+          <label>方式
+            <select id="denoising-method">
+              <option value="moving_average">移动平均</option>
+              <option value="wavelet">小波</option>
+            </select>
+          </label>
+          <label>窗口
+            <input id="moving-window" type="number" min="3" max="51" value="5">
+          </label>
+        </div>
+        <label class="check"><input id="pp-normalization" type="checkbox"> 归一化</label>
+        <label>方法
+          <select id="normalization-method">
+            <option value="zscore">Z-score</option>
+            <option value="minmax">Min-Max</option>
+            <option value="robust">Robust</option>
+          </select>
+        </label>
+        <label class="check"><input id="pp-outliers" type="checkbox"> 剔除离群轨迹</label>
+        <div class="param-row">
+          <label>方式
+            <select id="outlier-method">
+              <option value="zscore">Z-score</option>
+              <option value="iqr">IQR</option>
+            </select>
+          </label>
+          <label>阈值
+            <input id="outlier-threshold" type="number" min="1" max="8" step="0.1" value="3">
+          </label>
+        </div>
+        <label class="check"><input id="pp-resampling" type="checkbox"> 重采样</label>
+        <label>因子
+          <input id="resample-factor" type="number" min="0.25" max="4" step="0.25" value="0.5">
+        </label>
+        <label class="check"><input id="pp-fft" type="checkbox"> 频域滤波</label>
+        <div class="param-row">
+          <label>低频
+            <input id="fft-low" type="number" min="0" max="0.49" step="0.01" value="0">
+          </label>
+          <label>高频
+            <input id="fft-high" type="number" min="0.01" max="0.5" step="0.01" value="0.2">
+          </label>
+        </div>
+        <label class="check"><input id="pp-pooling" type="checkbox"> 池化</label>
+        <div class="param-row">
+          <label>方式
+            <select id="pooling-method">
+              <option value="average">平均</option>
+              <option value="max">最大</option>
+              <option value="median">中位数</option>
+            </select>
+          </label>
+          <label>窗口
+            <input id="pooling-size" type="number" min="2" max="16" value="2">
+          </label>
+        </div>
+        <label class="check"><input id="pp-window" type="checkbox"> 时间窗</label>
+        <div class="param-row">
+          <label>起点
+            <input id="window-start" type="number" min="0" value="0">
+          </label>
+          <label>终点
+            <input id="window-end" type="number" min="1" placeholder="到末尾">
+          </label>
+        </div>
+        <label class="check"><input id="pp-poi" type="checkbox"> 兴趣点</label>
+        <div class="param-row">
+          <label>方法
+            <select id="poi-method">
+              <option value="variance">方差</option>
+              <option value="snr">SNR</option>
+              <option value="sost">SOST</option>
+              <option value="combined">综合</option>
+            </select>
+          </label>
+          <label>数量
+            <input id="poi-count" type="number" min="8" max="800" value="100">
+          </label>
+        </div>
+        <label class="check"><input id="pp-pca" type="checkbox"> PCA</label>
+        <label>成分数
+          <input id="pca-components" type="number" min="2" max="200" value="50">
+        </label>
+        <label class="check"><input id="pp-ica" type="checkbox"> ICA</label>
+        <label>成分数
+          <input id="ica-components" type="number" min="2" max="80" value="20">
+        </label>
+        <div class="actions">
+          <button type="button" id="prep-btn" disabled>应用预处理</button>
+          <button type="button" id="reset-btn" class="ghost" disabled>恢复原始</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>攻击</summary>
+        <label>算法
+          <select id="algorithm">
+            <option value="aes">AES</option>
+            <option value="sm4">SM4</option>
+            <option value="rsa">RSA</option>
+            <option value="ecc">ECC</option>
+            <option value="sm2">SM2</option>
+            <option value="dilithium">Dilithium</option>
+            <option value="xor">异或</option>
+          </select>
+        </label>
+        <label>泄漏点
+          <select id="operation"></select>
+        </label>
+        <label>方法
+          <select id="method">
+            <option value="cpa">CPA 相关功耗</option>
+            <option value="dpa">DPA 差分功耗</option>
+            <option value="spa">SPA 简单功耗</option>
+            <option value="template">模板攻击</option>
+          </select>
+        </label>
+        <label>目标字节
+          <select id="byte">
+            <option value="all">前 16 字节</option>
+            <option value="0">字节 0</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button type="button" id="attack-btn" disabled>运行攻击</button>
+        </div>
+        <p class="attack-note" id="attack-note" hidden></p>
+      </details>
+
+      <p class="status" id="status">先导入 NPZ。预处理和攻击都作用在这份轨迹上。</p>
+      <ul class="ledger">
+        <li><span class="dot on"></span>preprocessing · visualization · attacks</li>
+        <li><span class="dot"></span>本台不生成仿真波形</li>
+      </ul>
+    </section>
+
+    <section class="bench">
+      <div class="scope">
+        <div class="scope-top">
+          <span>CH1 能耗</span>
+          <span id="scope-meta">等待导入</span>
+        </div>
+        <div class="scope-glass">
+          <canvas id="scope-canvas" width="960" height="360"></canvas>
+          <p class="scope-empty" id="scope-empty">导入 NPZ 后显示功耗</p>
+        </div>
+        <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button type="button" class="ghost on" data-tab="snr">逐点信噪比</button>
+        <button type="button" class="ghost" data-tab="spectrum">频谱</button>
+        <button type="button" class="ghost" data-tab="attack">攻击曲线</button>
+      </div>
+      <canvas id="aux-canvas" width="960" height="160"></canvas>
+
+      <div class="readout">
+        <div>
+          <div class="readout-head">
+            <h3>密钥假设</h3>
+            <p id="score">尚未攻击</p>
+          </div>
+          <div class="key-grid" id="key-grid"></div>
+        </div>
+        <div>
+          <div class="readout-head">
+            <h3 id="focus-title">假设得分</h3>
+            <p id="focus-label">导入后可选 CPA、DPA、SPA 或模板</p>
+          </div>
+          <canvas id="peak-canvas" width="520" height="150"></canvas>
+        </div>
+      </div>
+      <div class="candidates" id="candidates"></div>
+
+      <div class="fig-block">
+        <div class="fig-actions">
+          <button type="button" class="ghost on" data-fig="stats" disabled>统计图</button>
+          <button type="button" class="ghost" data-fig="traces" disabled>轨迹叠图</button>
+          <button type="button" class="ghost" data-fig="compare" disabled>预处理对比</button>
+          <button type="button" class="ghost" data-fig="attack" disabled>攻击图</button>
+        </div>
+        <img id="figure" alt="能耗与攻击可视化" hidden>
+      </div>
+    </section>
+  </main>
+  <script src="/soft/app.js?v=8"></script>
+</body>
+</html>

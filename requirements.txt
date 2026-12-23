@@ -1,0 +1,38 @@
+# S31-BSIM Side-Channel Attack Framework
+# Python Dependencies
+# Author: gA4ss (wenbin.yan@colorado.edu)
+
+# Core Scientific Computing
+numpy>=1.20.0
+scipy>=1.7.0
+
+# Data Visualization
+matplotlib>=3.3.0
+
+# Machine Learning (for Template Attacks and PCA/ICA)
+scikit-learn>=0.24.0
+
+# System Monitoring (for QEMU CPU monitoring)
+psutil>=5.8.0
+
+# Data Processing
+h5py>=3.1.0              # HDF5 file format (for ASCAD dataset)
+requests>=2.25.0         # HTTP requests (for dataset download)
+tqdm>=4.60.0             # Progress bars
+PyYAML>=6.0              # Unified pipeline config (schemes/*.yaml)
+
+# Signal Processing (Optional but recommended)
+PyWavelets>=1.1.1        # Wavelet-based denoising
+
+# Advanced Features (Optional)
+# dtaidistance>=2.3.0    # Dynamic Time Warping (DTW) alignment
+# statsmodels>=0.13.0    # Advanced statistical analysis
+# seaborn>=0.11.0        # Enhanced visualization
+
+# Development Dependencies (Optional)
+# pytest>=6.2.0          # Unit testing
+# pytest-cov>=2.12.0     # Test coverage
+# black>=21.0            # Code formatting
+# flake8>=3.9.0          # Linting
+# mypy>=0.900            # Type checking
+

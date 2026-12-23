@@ -1,0 +1,31 @@
+# ChipLeak unified trace-generation configuration (AES example).
+# Run with: python3 -c "from chip import load_pipeline_config, run_pipeline; run_pipeline(load_pipeline_config('schemes/aes_pipeline.yaml'))"
+
+algorithm: aes
+seed: 42
+num_traces: 500
+
+output:
+  path: data/aes_dataset.npz
+  format: npz
+
+chip:
+  chip_type: stm32          # generic|stm32|arm_cortex|fpga|asic|secure_element
+  process_node: 40nm        # 180nm|90nm|65nm|40nm|28nm|14nm|7nm
+  clock_frequency: 72000000 # Hz
+  voltage: 3.3              # V
+  temperature: 25.0         # C
+  base_power_mw: 50.0       # mW DC offset added to every trace
+  pipeline_stages: 3
+  cache_size_kb: 32
+
+countermeasures:
+  masking_enabled: false
+  masking_order: 1          # 1 = first-order Boolean masking
+  shuffling_enabled: false
+  hiding_enabled: false
+
+noise:
+  model: gaussian           # gaussian | realistic
+  gaussian_std: 0.5
+  seed: 42

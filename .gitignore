@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Data files
+*.npz
+*.h5
+*.hdf5
+*.csv
+*.dat
+
+# Images (generated)
+*.png
+*.jpg
+*.jpeg
+
+# LaTeX artifacts
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+test_output/
+results/
+
+# Web runtime
+run/
+*.tmp
+*.temp
+
+# Binary builds
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.eep
+*.lss
+*.sym
+cw_target/traces/
+stm32_firmware/*/build/
+
+# Internal docs (not for the public repo)
+internal_docs/
+
+# AI tooling / project instructions
+.claude/
+CLAUDE.md
+AGENTS.md
+.cursor/
+.windsurf/
+.github/copilot-instructions.md

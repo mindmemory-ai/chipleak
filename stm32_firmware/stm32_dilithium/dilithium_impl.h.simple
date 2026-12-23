@@ -1,0 +1,69 @@
+#ifndef __DILITHIUM_IMPL_H
+#define __DILITHIUM_IMPL_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <stdint.h>
+
+/* Dilithium参数定义（Dilithium2） */
+#define DILITHIUM_N           256   // 多项式度数
+#define DILITHIUM_Q           8380417  // 模数
+#define DILITHIUM_K           4     // 矩阵维度
+#define DILITHIUM_L           4     // 向量维度
+#define DILITHIUM_KEY_SIZE    32    // 密钥32字节
+#define DILITHIUM_SIG_SIZE    64    // 签名64字节（简化）
+
+/* 多项式结构 */
+typedef struct {
+    int32_t coeffs[DILITHIUM_N];
+} Poly;
+
+/* Dilithium上下文 */
+typedef struct {
+    uint8_t seed[32];       // 种子
+    Poly s1[DILITHIUM_L];   // 私钥s1
+    Poly s2[DILITHIUM_K];   // 私钥s2
+    Poly t0[DILITHIUM_K];   // 公钥t0
+    Poly t1[DILITHIUM_K];   // 公钥t1
+    uint8_t key_loaded;     // 密钥是否已加载
+} Dilithium_Context;
+
+/* 函数声明 */
+
+/**
+ * @brief 初始化Dilithium上下文
+ * @param ctx Dilithium上下文指针
+ */
+void Dilithium_Impl_Init(Dilithium_Context* ctx);
+
+/**
+ * @brief 加载Dilithium密钥
+ * @param ctx Dilithium上下文指针
+ * @param seed 种子（32字节）
+ */
+void Dilithium_LoadKey(Dilithium_Context* ctx, const uint8_t* seed);
+
+/**
+ * @brief Dilithium签名
+ * @param ctx Dilithium上下文指针
+ * @param msg 消息（32字节）
+ * @param signature 输出签名（64字节）
+ */
+void Dilithium_Sign(const Dilithium_Context* ctx, const uint8_t* msg, uint8_t* signature);
+
+/**
+ * @brief Dilithium验证
+ * @param ctx Dilithium上下文指针
+ * @param msg 消息（32字节）
+ * @param signature 签名（64字节）
+ * @return 1=验证成功, 0=失败
+ */
+int Dilithium_Verify(const Dilithium_Context* ctx, const uint8_t* msg, const uint8_t* signature);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __DILITHIUM_IMPL_H */

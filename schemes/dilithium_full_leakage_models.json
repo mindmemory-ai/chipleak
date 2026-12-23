@@ -1,0 +1,191 @@
+{
+  "experiment_name": "Dilithium Complete Leakage Model Comparison",
+  "description": "Dilithium2 attack with all leakage models (hamming_weight, hamming_distance, identity)",
+  "output_dir": "results/dilithium_full_models",
+  
+  "algorithms": [
+    {
+      "name": "dilithium",
+      "num_traces": 1200,
+      
+      "collect_config": {
+        "algorithm": "dilithium",
+        "traces": 1200,
+        "delay": 250000,
+        "key": null,
+        "no_key": false,
+        "no_plaintexts": false
+      },
+      
+      "preprocess_config": {
+        "enable": true,
+        "no_baseline": false,
+        "no_align": false,
+        "no_filter": false,
+        "no_norm": false,
+        "denoise": false,
+        "remove_outliers": false,
+        "align_method": "correlation",
+        "align_offset": 120,
+        "filter_type": "lowpass",
+        "filter_cutoff": 0.1,
+        "filter_order": 4,
+        "norm_method": "zscore",
+        "verbose": false,
+        "show_stats": false
+      },
+      
+      "analysis_configs": [
+        {
+          "name": "first_round_hw",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_weight",
+          "target_operation": "first_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "first_round_hd",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_distance",
+          "target_operation": "first_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "first_round_id",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "identity",
+          "target_operation": "first_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "last_round_hw",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_weight",
+          "target_operation": "last_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "last_round_hd",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_distance",
+          "target_operation": "last_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "last_round_id",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "identity",
+          "target_operation": "last_round",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "sbox_output_hw",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_weight",
+          "target_operation": "sbox_output",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "sbox_output_hd",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_distance",
+          "target_operation": "sbox_output",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "sbox_output_id",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "identity",
+          "target_operation": "sbox_output",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "key_schedule_hw",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_weight",
+          "target_operation": "key_schedule",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "key_schedule_hd",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "hamming_distance",
+          "target_operation": "key_schedule",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        },
+        {
+          "name": "key_schedule_id",
+          "attacks": ["cpa"],
+          "algorithm": "dilithium",
+          "leakage_model": "identity",
+          "target_operation": "key_schedule",
+          "byte_range": [0, 16],
+          "top_n": 100,
+          "verbose": false,
+          "report": "auto",
+          "log_level": "INFO"
+        }
+      ],
+      
+      "plot_config": {
+        "enable": true,
+        "output": null
+      }
+    }
+  ]
+}
